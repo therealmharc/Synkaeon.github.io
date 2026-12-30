@@ -157,6 +157,10 @@ try {
     assert.equal(await page.locator('#'+code+' .btn').getAttribute('href'), '/downloads/#'+code);
   }
   assert.equal(await page.locator('#myron .alias').textContent(), 'REDMI K90 Pro Max');
+  for (const code of ['raphael', 'venus']) {
+    assert.equal(await page.locator('#'+code+' .device-source').getAttribute('href'),
+      'https://github.com/Synkaeon-Devices/device_xiaomi_'+code);
+  }
   assert.equal(await page.locator('#marble .device-source').getAttribute('href'),
     'https://github.com/Synkaeon-Devices/device_xiaomi_marble');
   for (const id of ['marble','raphael','venus']) {

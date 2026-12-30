@@ -97,14 +97,14 @@ const features = [
         {tree && <a class="catalogue-link device-source" href={tree}>View device source <ArrowUpRight size={16}/></a>}
       </dialog>
     ))}
-    {inDevelopment.map(({code, name, alias}) => (
+    {inDevelopment.map(({code, name, alias, oem}) => (
       <dialog id={code} aria-labelledby={code+'-title'}>
         <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
         <div class="eyebrow">{code} · Android 17</div>
         <h2 id={code+'-title'}>{name}</h2>
         {alias && <div class="alias">{alias}</div>}
         <p>This device is still in development. No official build is available yet.</p>
-        <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_xiaomi_'+code}>View device source <ArrowUpRight size={16}/></a>
+        <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_'+oem+'_'+code}>View device source <ArrowUpRight size={16}/></a>
       </dialog>
     ))}
 </Site>
