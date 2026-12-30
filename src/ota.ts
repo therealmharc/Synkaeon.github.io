@@ -118,7 +118,7 @@ const fullDate = (seconds: number) =>
 
 // The OTA files need a direct link for the Updater. Visitors get the page of the file.
 const pageLink = (url: string) =>
-  url.replace(/^https:\/\/pixeldrain\.com\/api\/file\/(\w+).*$/, 'https://pixeldrain.com/u/$1');
+  url.replace(/^https:\/\/pixeldrain\.(com|dev)\/api\/file\/(\w+).*$/, 'https://pixeldrain.$1/u/$2');
 
 function firstResponse(data: unknown): Record<string, unknown> | undefined {
   if (!data || typeof data !== 'object' || !('response' in data) || !Array.isArray(data.response)) return;
@@ -135,7 +135,8 @@ function modelName(label: string, oem: string) {
       .replace(/\bstylus\b/i, 'Stylus').replace(/\bpower\b/i, 'Power')
       .replace(/ - (\d{4})$/, ' ($1)');
   }
-  // The OTA files leave the brand out, such as "11T".
+  // The OTA files leave the brand out, such as "11T" or "Edge 40".
+  if (oem === 'motorola' && !/^moto/i.test(name)) return 'Motorola ' + name;
   if (oem === 'xiaomi' && !/^(xiaomi|redmi|poco|mi)\b/i.test(name)) return 'Xiaomi ' + name;
   return name.replace(/^poco\b/i, 'POCO').replace(/^redmi\b/i, 'REDMI');
 }

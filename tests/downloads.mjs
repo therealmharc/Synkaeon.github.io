@@ -53,6 +53,7 @@ export async function checkDownloads(browser, url, audit) {
   const romLink = page.locator('[data-device=marble] .rom-action');
   assert.equal(await romLink.count(), 1);
   assert.match(await romLink.getAttribute('href') ?? '', /^https:\/\/pixeldrain\.com\//);
+  assert.match(await page.locator('[data-device=lyriq] .rom-action').getAttribute('href') ?? '', /^https:\/\/pixeldrain\.dev\/u\//);
   assert.equal(await page.locator('.build-browser a[download]').count(),0);
   await page.context().setOffline(true);
   await page.fill('.device-search input', 'unlisted');

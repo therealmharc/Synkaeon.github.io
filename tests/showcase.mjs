@@ -143,7 +143,7 @@ try {
   await page.click('nav a[href="#devices"]');
   await waitForSection(page, '#devices');
   for (const [code, name] of Object.entries({
-    marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
+    lyriq: 'Motorola Edge 40', marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
     munch: 'POCO F4', myron: 'POCO F8 Ultra', S666LN: 'itel RS4',
   })) {
     assert.equal(await page.locator('#'+code+'-title').textContent(), name);
