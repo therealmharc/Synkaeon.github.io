@@ -86,7 +86,7 @@ const features = [
         </div>
       </section>
     </main>
-    {catalogue.map(({code, name, alias, oem, builds}) => (
+    {catalogue.map(({code, name, alias, tree, builds}) => (
       <dialog id={code} aria-labelledby={code+'-title'}>
         <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
         <div class="eyebrow">{code} · Android 17</div>
@@ -94,7 +94,7 @@ const features = [
         {alias && <div class="alias">{alias}</div>}
         <p>Synkaeon {builds[0].version} is ready. Grab the build with verified checksums from the downloads catalogue.</p>
         <a class="btn primary" href={'/downloads/#'+code}>Get Synkaeon {builds[0].version} <ArrowRight size={18}/></a>
-        <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_'+oem+'_'+code}>View device source <ArrowUpRight size={16}/></a>
+        {tree && <a class="catalogue-link device-source" href={tree}>View device source <ArrowUpRight size={16}/></a>}
       </dialog>
     ))}
     {inDevelopment.map(({code, name, alias}) => (

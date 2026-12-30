@@ -32,6 +32,8 @@ export interface Device {
   oem: string;
   maintained: boolean;
   forum: string;
+  // Device tree URL, empty when the organization has no such repository.
+  tree: string;
   builds: Build[];
   recovery: { image: string; link: string }[];
   changelog: string;
@@ -120,6 +122,13 @@ const fullDate = (seconds: number) =>
 const pageLink = (url: string) =>
   url.replace(/^https:\/\/pixeldrain\.(com|dev)\/api\/file\/(\w+).*$/, 'https://pixeldrain.$1/u/$2');
 
+// Only a definite 404 hides the link, so a network hiccup never removes it.
+function deviceTree(oem: string, code: string): Promise<string> {
+  const url = `https://github.com/Synkaeon-Devices/device_${oem}_${code}`;
+  return fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15000) })
+    .then(response => response.status === 404 ? '' : url, () => url);
+}
+
 function firstResponse(data: unknown): Record<string, unknown> | undefined {
   if (!data || typeof data !== 'object' || !('response' in data) || !Array.isArray(data.response)) return;
   const row = data.response[0];
@@ -162,6 +171,7 @@ async function loadDevice(code: string): Promise<Device | null> {
     oem,
     maintained: profile.currently_maintained !== false,
     forum: String(profile.forum ?? ''),
+    tree: await deviceTree(oem, code),
     builds: release?.download && release?.filename ? [{
       filename: String(release.filename),
       size: giB(Number(release.size)),
