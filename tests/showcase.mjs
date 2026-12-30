@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'astro';
 import { chromium } from 'playwright-core';
@@ -291,6 +293,13 @@ try {
   assert.ok(await visible(phone.locator('.hero-download')));
   await phone.close();
   await checkDownloads(browser, url, audit);
+  execFileSync(process.execPath, ['scripts/showcase.mjs'], { stdio: 'pipe' });
+  for (const file of ['Synkaeon.html', 'Downloads.html']) {
+    const html = readFileSync('showcase/' + file, 'utf8');
+    assert.ok(!/\/(?:_astro|fonts)\//.test(html), file + ' still needs external assets');
+    assert.ok(!html.includes('site.webmanifest'), file + ' still links the web manifest');
+    assert.ok(html.includes('The Lexend Project Authors'), file + ' is missing the Lexend licence');
+  }
   assert.deepEqual(issues, []);
   console.log('Passed layout, keyboard, theme, device, accessibility and reduced-effects checks.');
 } finally {
