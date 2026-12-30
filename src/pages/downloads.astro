@@ -122,7 +122,8 @@ const views = [
                 <div class="view-title"><h2>Archive</h2><p>Previous builds for {name}</p></div>
                 <ul class="file-list">
                   {builds.slice(1).map(file => (
-                    <li><Archive/><div>Synkaeon {file.version}<small>{file.date} · {file.size}</small></div></li>
+                    <li><Archive/><div>Synkaeon {file.version}<small>{file.date} · {file.size}</small></div>
+                      <a class="file-action" href={file.download} aria-label={'Download Synkaeon '+file.version}><Download size={20} aria-hidden="true"/></a></li>
                   ))}
                 </ul>
                 {builds.length < 2 && <p class="empty">No archived builds yet: Synkaeon {latest.version} is the first release.</p>}

@@ -129,11 +129,12 @@ function deviceTree(oem: string, code: string): Promise<string> {
     .then(response => response.status === 404 ? '' : url, () => url);
 }
 
-function firstResponse(data: unknown): Record<string, unknown> | undefined {
-  if (!data || typeof data !== 'object' || !('response' in data) || !Array.isArray(data.response)) return;
-  const row = data.response[0];
-  if (row && typeof row === 'object' && !Array.isArray(row)) return row;
+function responseRows(data: unknown): Record<string, unknown>[] {
+  if (!data || typeof data !== 'object' || !('response' in data) || !Array.isArray(data.response)) return [];
+  return data.response.filter((row): row is Record<string, unknown> =>
+    !!row && typeof row === 'object' && !Array.isArray(row));
 }
+const firstResponse = (data: unknown) => responseRows(data)[0];
 
 // Normalize display labels only. OTA filenames and codenames are case-sensitive.
 function modelName(label: string, oem: string) {
@@ -158,7 +159,6 @@ async function loadDevice(code: string): Promise<Device | null> {
   ]);
   const profile = firstResponse(info);
   if (typeof profile?.device !== 'string' || !profile.device.trim()) return null;
-  const release = firstResponse(builds);
   const oem = String(profile.oem ?? '').toLowerCase();
   const [name, ...aliases] = profile.device.split('/').map(label => label.trim())
     .filter(Boolean).map(label => modelName(label, oem));
@@ -172,15 +172,19 @@ async function loadDevice(code: string): Promise<Device | null> {
     maintained: profile.currently_maintained !== false,
     forum: String(profile.forum ?? ''),
     tree: await deviceTree(oem, code),
-    builds: release?.download && release?.filename ? [{
-      filename: String(release.filename),
-      size: giB(Number(release.size)),
-      sha256: String(release.sha256 ?? ''),
-      md5: String(release.md5 ?? ''),
-      version: String(release.version ?? '1.0'),
-      date: fullDate(Number(release.timestamp)),
-      download: pageLink(String(release.download)),
-    }] : [],
+    builds: responseRows(builds)
+      .filter(row => row.download && row.filename)
+      // Newest first: the first entry is offered as the latest build.
+      .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0))
+      .map(row => ({
+        filename: String(row.filename),
+        size: giB(Number(row.size)),
+        sha256: String(row.sha256 ?? ''),
+        md5: String(row.md5 ?? ''),
+        version: String(row.version ?? '1.0'),
+        date: fullDate(Number(row.timestamp)),
+        download: pageLink(String(row.download)),
+      })),
     recovery: [profile.initial_installation_images, profile.extra_images]
       .flatMap(images => Array.isArray(images) ? images.map(String) : [])
       .map(image => ({ image, link: /^https:/.test(String(links[image])) ? pageLink(String(links[image])) : '' })),
