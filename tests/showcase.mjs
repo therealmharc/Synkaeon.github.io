@@ -65,6 +65,8 @@ try {
   page.on('response', res => { if (res.status() >= 400) issues.push([res.status(), res.url()]); });
   const url = server.urls?.local[0] ?? 'http://127.0.0.1:' + server.port;
   await page.goto(url, { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'), '/site.webmanifest');
+  assert.equal((await (await page.request.get(url + '/site.webmanifest')).json()).name, 'Synkaeon');
   assert.match(await page.locator('#headline').evaluate(el => getComputedStyle(el).fontFamily),
     /^Lexend, sans-serif$/);
   const footprint = await page.evaluate(() => {
