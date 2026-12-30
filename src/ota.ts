@@ -50,7 +50,7 @@ async function request(url: string): Promise<Response> {
   for (const delay of [0, 1500, 4000]) {
     if (delay) await wait(delay);
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
       if (response.ok) return response;
       lastError = new Error(response.status + ' for ' + url);
       if (response.status < 500 && response.status !== 429) break;
