@@ -28,6 +28,7 @@ export async function checkDownloads(browser, url, audit) {
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Downloads');
   await page.waitForSelector('.picker-options [data-code=marble]');
   await page.waitForSelector('.rom-action:visible');
+  assert.equal(await page.locator('meta[name=robots]').count(), 0);
   const codes = await page.locator('.picker-options [data-code]').evaluateAll(
     links => links.map(link => link.dataset.code));
   assert.deepEqual(codes, [...codes].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
