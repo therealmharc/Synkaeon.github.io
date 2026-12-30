@@ -29,6 +29,7 @@ export async function checkDownloads(browser, url, audit) {
   await page.waitForSelector('.picker-options [data-code=marble]');
   await page.waitForSelector('.rom-action:visible');
   assert.equal(await page.locator('meta[name=robots]').count(), 0);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://synkaeon.github.io/downloads/');
   const codes = await page.locator('.picker-options [data-code]').evaluateAll(
     links => links.map(link => link.dataset.code));
   assert.deepEqual(codes, [...codes].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));

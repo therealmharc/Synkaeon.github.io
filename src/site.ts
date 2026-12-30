@@ -14,6 +14,9 @@ const systemMode = () => systemLight.matches ? 'light' : 'dark';
 
 function syncMode() {
   if (!root.hasAttribute('data-manual-mode')) root.dataset.mode = systemMode();
+  // Browser chrome follows the page, including a manual override.
+  const tint = getComputedStyle(root).backgroundColor;
+  document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]').forEach(meta => { meta.content = tint; });
   const label = root.dataset.mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
   toggle.setAttribute('aria-label', label);
   toggle.title = label;

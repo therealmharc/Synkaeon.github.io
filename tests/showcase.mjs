@@ -67,6 +67,9 @@ try {
   await page.goto(url, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'), '/site.webmanifest');
   assert.equal((await (await page.request.get(url + '/site.webmanifest')).json()).name, 'Synkaeon');
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://synkaeon.github.io/');
+  assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://synkaeon.github.io/');
+  assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://synkaeon.github.io/social.png');
   assert.match(await page.locator('#headline').evaluate(el => getComputedStyle(el).fontFamily),
     /^Lexend, sans-serif$/);
   const footprint = await page.evaluate(() => {
@@ -93,6 +96,8 @@ try {
   await page.evaluate(() => localStorage.setItem('synk:color', 'Mint'));
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('html[data-mode=light]');
+  assert.equal(await page.locator('meta[name=theme-color]').first().getAttribute('content'),
+    await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor));
   assert.equal(await page.locator('.swatches, [aria-label="Accent color"]').count(), 0);
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(84, 62, 177)');
   const download = page.getByRole('link', { name: 'Download for your device', exact: true });
