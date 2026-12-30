@@ -77,8 +77,8 @@ const views = [
                     <h2>Synkaeon {latest.version}</h2>
                     <div class="rom-facts">
                       <span><Layers/>Android 17</span>
-                      <span><CalendarDays/>{latest.date}</span>
-                      <span><HardDrive/>{latest.size}</span>
+                      {latest.date && <span><CalendarDays/>{latest.date}</span>}
+                      {latest.size && <span><HardDrive/>{latest.size}</span>}
                     </div>
                     <a class="btn rom-action" href={latest.download}>
                       <Download size={20} aria-hidden="true"/>Download ROM
@@ -111,10 +111,12 @@ const views = [
                 <div class="view-title"><h2>Changelog</h2><p>{name} · Synkaeon {latest.version}</p></div>
                 <div class="release-notes">
                   <section>
-                    <h3>Synkaeon {latest.version}</h3><small>{latest.date}</small>
+                    <h3>Synkaeon {latest.version}</h3>{latest.date && <small>{latest.date}</small>}
                     {changelog
                       ? <pre>{changelog}</pre>
-                      : <p>Release notes live in the {forum && <a href={forum}>release thread</a>}.</p>}
+                      : forum
+                        ? <p>Release notes live in the <a href={forum}>release thread</a>.</p>
+                        : <p>Release notes are not available yet.</p>}
                   </section>
                 </div>
               </section>
@@ -122,7 +124,7 @@ const views = [
                 <div class="view-title"><h2>Archive</h2><p>Previous builds for {name}</p></div>
                 <ul class="file-list">
                   {builds.slice(1).map(file => (
-                    <li><Archive/><div>Synkaeon {file.version}<small>{file.date} · {file.size}</small></div>
+                    <li><Archive/><div>Synkaeon {file.version}<small>{[file.date, file.size].filter(Boolean).join(' · ')}</small></div>
                       <a class="file-action" href={file.download} aria-label={'Download Synkaeon '+file.version}><Download size={20} aria-hidden="true"/></a></li>
                   ))}
                 </ul>

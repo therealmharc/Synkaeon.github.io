@@ -112,11 +112,14 @@ const source: Source = await (async () => {
   return httpSource();
 })();
 
-const giB = (bytes: number) => (bytes / 1073741824).toFixed(2) + ' GiB';
+const giB = (bytes: number) =>
+  Number.isFinite(bytes) && bytes > 0 ? (bytes / 1073741824).toFixed(2) + ' GiB' : '';
 const fullDate = (seconds: number) =>
-  new Date(seconds * 1000).toLocaleDateString('en-US', {
-    day: 'numeric', month: 'short', year: 'numeric',
-  });
+  Number.isFinite(seconds) && seconds > 0
+    ? new Date(seconds * 1000).toLocaleDateString('en-US', {
+      day: 'numeric', month: 'short', year: 'numeric',
+    })
+    : '';
 
 // The OTA files need a direct link for the Updater. Visitors get the page of the file.
 const pageLink = (url: string) =>
