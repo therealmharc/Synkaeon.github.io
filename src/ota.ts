@@ -37,6 +37,9 @@ export interface Device {
   changelog: string;
 }
 
+// Device codes mix cases (such as S666LN), so sort them case-insensitively.
+const byCode = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Retry server errors a few times; 404s fail fast (missing files are normal).
@@ -70,7 +73,7 @@ function diskSource(dir: string): Source {
       (await readdir(path.join(root, 'devices')))
         .filter(name => name.endsWith('.json'))
         .map(name => name.replace(/\.json$/, ''))
-        .sort(),
+        .sort(byCode),
     device: code => readFile(path.join(root, 'devices', code + '.json'), 'utf8').then(JSON.parse),
     build: code => readFile(path.join(root, 'builds', code + '.json'), 'utf8').then(JSON.parse),
     changelog: code => readFile(path.join(root, 'changelogs', code + '.txt'), 'utf8').catch(() => null),
@@ -87,7 +90,7 @@ function httpSource(): Source {
       return (Array.isArray(listing) ? listing : [])
         .map((entry: { name?: unknown }) => String(entry?.name ?? '').replace(/\.json$/, ''))
         .filter(Boolean)
-        .sort();
+        .sort(byCode);
     },
     device: code => raw('devices/' + code + '.json').then(response => response.json()),
     build: code => raw('builds/' + code + '.json').then(response => response.json()),

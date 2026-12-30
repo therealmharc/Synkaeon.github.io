@@ -28,6 +28,9 @@ export async function checkDownloads(browser, url, audit) {
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Downloads');
   await page.waitForSelector('.picker-options [data-code=marble]');
   await page.waitForSelector('.rom-action:visible');
+  const codes = await page.locator('.picker-options [data-code]').evaluateAll(
+    links => links.map(link => link.dataset.code));
+  assert.deepEqual(codes, [...codes].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
   for (const hash of ['raphael', 'venus/recovery', 'unknown', '/latest']) {
     await page.goto(new URL('downloads/#'+hash, url).href);
     await page.waitForSelector('.unavailable');
