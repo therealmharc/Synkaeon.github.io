@@ -15,10 +15,20 @@ const narrow = matchMedia('(max-width: 900px)');
 function route(code: string, view: string) {
   return '#' + code + (view === 'latest' ? '' : '/' + view);
 }
+// The last device route, kept while the hash points at an element on the page.
+let shown: string | undefined;
 function showRelease() {
-  const [device, tab] = location.hash.slice(1).split('/');
+  // The skip link and back-to-top target elements on the page, not devices.
+  const anchor = location.hash.length > 1 && !!document.getElementById(location.hash.slice(1));
+  if (anchor) {
+    history.replaceState(null, '', shown || location.pathname + location.search);
+    if (shown !== undefined) return;
+  }
+  const hash = anchor ? '' : location.hash;
+  shown = hash;
+  const [device, tab] = hash.slice(1).split('/');
   // Only the bare catalogue may select the first device by default.
-  const active = location.hash ? releases.find(item => item.dataset.device === device) : releases[0];
+  const active = hash ? releases.find(item => item.dataset.device === device) : releases[0];
   const view = views.find(link => link.dataset.view === tab) ?? views[0];
   const code = active?.dataset.device;
   document.querySelector('.current-model')!.textContent = active?.dataset.name ?? 'Choose a device';

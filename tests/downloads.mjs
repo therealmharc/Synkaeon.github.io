@@ -96,6 +96,13 @@ export async function checkDownloads(browser, url, audit) {
   });
   await page.click('[data-view=changelog]');
   await page.waitForSelector('.release-notes:visible');
+  // Back-to-top and the skip link are page anchors, not device routes.
+  for (const anchor of ['.back-top', '.skip']) {
+    await page.focus(anchor);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => location.hash === '#marble/changelog');
+    assert.ok(await page.locator('[data-device=marble] .release-notes').isVisible());
+  }
   await page.context().setOffline(false);
   await page.goto(new URL('recovery/',url).href);
   await page.waitForSelector('[data-view=recovery][aria-current=page]');
